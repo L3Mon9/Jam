@@ -6,7 +6,7 @@ A responsive, account-free lesson studio for Nursery through Grade 4. Built with
 
 Run `npm run build` to create `dist/`. `vercel.json` configures Vercel to build and host only that frontend folder. In Vercel, import this project, keep Framework Preset **Other**, Build Command **npm run build**, and Output Directory **dist**. The configured install command skips development dependencies. A Vercel account connection is required to actually publish; preparing the build does not publish it.
 
-The build includes an explicit allowlist of 11 frontend files. Private laptop databases, pairing keys, backend code, tests, and exports are excluded from both the output and the Vercel source upload. `npm run test:offline` verifies the deployment package, offline shell, and storage migration.
+The build includes an explicit allowlist of 12 frontend files. Private laptop databases, pairing keys, backend code, tests, and exports are excluded from both the output and the Vercel source upload. `npm run test:offline` verifies the deployment package, offline shell, and storage migration.
 
 On each phone, tablet, or computer:
 
@@ -37,12 +37,24 @@ With XAMPP Apache running, this folder also works at **http://localhost/Presenta
 1. Open a ready-to-teach lesson and preview its activities.
 2. Duplicate it to make a personal copy.
 3. Select canvas items to change their text, picture, caption, color, position, or size. Drag items and use the corner handle to resize. Position fields and arrow keys provide keyboard alternatives.
-4. Upload pictures (up to 12 MB each), video, or audio (up to 60 MB each). Use browser-playable formats such as PNG/JPG/WebP, MP4/WebM, and MP3/WAV/OGG.
+4. Upload pictures (up to 12 MB each), **videos up to 800 MB each in Offline storage**, or audio up to 60 MB each. Limits use 1,024 × 1,024 bytes per displayed MB. Use browser-playable formats such as PNG/JPG/WebP, MP4/WebM, and MP3/WAV/OGG. Available browser quota and device space may impose a lower practical limit.
 5. Add a quiz, matching, sorting, sequence, sound, or scavenger-hunt activity. Questions support text or picture choices, answer keys, explanations, and encouraging feedback.
 6. Present. Use arrow keys, swipes, touch controls, or the slide overview. Answer keys and notes remain hidden until the teacher reveals them.
 7. Export a `.jam` file to take the complete lesson and embedded media to another computer. Import it there from the dashboard.
 
 ## Storage and audio
+
+### Large offline videos
+
+New offline video/audio uploads are saved as separate binary Blob records in the `media` IndexedDB store. Slides retain only a `jam-media:` reference; playback uses a temporary object URL. Autosave, undo, redo, and duplication copy small lesson metadata, rather than copying video bytes or encoding them as base64. The database upgrades existing version-1 libraries without deleting lessons. Existing data-URL media still works.
+
+JAM checks the file limit, playback MIME support, and available browser quota before writing media. Actual capacity depends on the [browser's storage quota and device space](https://developer.mozilla.org/en-US/docs/Web/API/Storage_API/Storage_quotas_and_eviction_criteria). Keep the tab open while saving a large file. A playback format can still fail if its codec is unsupported by the browser; the limit is not a guarantee that every device can decode an 800 MB video.
+
+Lessons with binary media export as **JAM v2** `.jam` backups: a small JSON manifest followed by raw binary attachments. Export composes Blob parts, and import reads only the header/manifest before slicing media. There is no 200 MB total-file restriction on these binary backups; each attached video must remain within 800 MB. JSON manifests/older JSON backups remain limited to 200 MB. The updated app can import existing v1 JSON backups. Open a v2 backup with this updated version of JAM.
+
+Video/audio files are retained when replaced or removed from a slide so undo and other lessons can continue to use them. Duplicated lessons share media records. The storage usage shown under Storage includes retained media; clearing all browser site data removes both lessons and retained files, so export backups first.
+
+The optional legacy laptop API still uses embedded JSON media and its earlier limits: 60 MB per uploaded video/audio file and 210 MB per JSON request. Use Offline storage for 500–800 MB videos. Large lesson files are saved on the device, not uploaded to Vercel.
 
 ### Optional legacy mode: online access with storage on your laptop
 
@@ -86,11 +98,14 @@ npm install
 npm run check
 npm test
 npm run test:storage
+npm run test:media
 ```
 
 The test suite uses jsdom and fake-indexeddb to exercise the classroom journey, uploads, editing, all 18 sample activity answers, templates, history, class-name privacy, persistence, and export/import into fresh storage. Media fixtures test byte persistence; they do not test decoding or audible output.
 
 The laptop-storage suite also tests a real HTTP server and SQLite database: paired access, secret-file protection, setup restrictions, origin checks, two independent devices, embedded media, server restarts, and conflict-safe saves/deletes. Test data is isolated under `test-output/`.
+
+The binary-media suite checks the 500/800 MB policy boundaries without allocating those entire sizes. An actual 8 MB binary fixture exercises saving, byte preservation, object URL restoration, duplication, undo/redo, and binary export/import. Actual 800 MB ingestion and playback on a real phone/tablet/desktop remain unverified.
 
 Real-browser visual checks, phone/tablet/desktop layout checks, actual full-screen behavior, media playback, sound quality, and pointer dragging remain manual checks. Browser verification was deliberately skipped at the user's request after automated browser access was unavailable.
 

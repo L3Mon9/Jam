@@ -1,7 +1,7 @@
 /* Only cache JAM's app shell. Lessons/media remain in IndexedDB, and pairing
    keys, laptop API responses, setup pages, and external requests are not cached. */
-const CACHE='jam-offline-shell-v1';
-const FILES=['./','./index.html','./styles.css','./rainbow.css','./offline.css','./app.js','./data.js','./laptop-storage.js','./offline.js','./manifest.webmanifest','./jam-icon.svg'];
+const CACHE='jam-offline-shell-v2';
+const FILES=['./','./index.html','./styles.css','./rainbow.css','./offline.css','./app.js','./data.js','./laptop-storage.js','./offline.js','./media-store.js','./manifest.webmanifest','./jam-icon.svg'];
 const SHELL=new Set(FILES.map(file=>new URL(file,self.registration.scope).pathname));
 self.addEventListener('install',event=>event.waitUntil((async()=>{const cache=await caches.open(CACHE);await cache.addAll(FILES);await self.skipWaiting()})()));
 self.addEventListener('activate',event=>event.waitUntil((async()=>{for(const name of await caches.keys())if(name.startsWith('jam-offline-shell-')&&name!==CACHE)await caches.delete(name);await self.clients.claim()})()));

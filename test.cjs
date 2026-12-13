@@ -16,6 +16,8 @@ async function session(factory=new IDBFactory(),connection=null){
  w.fetch=fetch;w.AbortController=AbortController;
  if(connection){w.localStorage.setItem('jam-laptop-connection',JSON.stringify(connection));w.localStorage.setItem('jam-storage-mode','laptop')}
  w.structuredClone=structuredClone;
+ w.Blob=Blob;w.File=File;w.TextEncoder=TextEncoder;w.TextDecoder=TextDecoder;
+ w.FileReader=class{readAsText(blob){blob.text().then(result=>{this.result=result;this.onload?.()}).catch(error=>{this.error=error;this.onerror?.()})}readAsDataURL(blob){blob.arrayBuffer().then(buffer=>{this.result='data:'+blob.type+';base64,'+Buffer.from(buffer).toString('base64');this.onload?.()}).catch(error=>{this.error=error;this.onerror?.()})}};
  Object.defineProperty(w.crypto,'randomUUID',{value:()=>webcrypto.randomUUID()});
  w.matchMedia=()=>({matches:true});
  w.scrollTo=()=>{};
@@ -26,14 +28,15 @@ async function session(factory=new IDBFactory(),connection=null){
  w.HTMLMediaElement.prototype.pause=function(){};
  w.HTMLAnchorElement.prototype.click=function(){};
  const downloads=[];
- w.URL.createObjectURL=blob=>{downloads.push(blob);return 'blob:test'};
+ w.URL.createObjectURL=blob=>{downloads.push(blob);return 'blob:test-'+downloads.length};
  w.URL.revokeObjectURL=()=>{};
  const ctx=dom.getInternalVMContext();
  vm.runInContext(fs.readFileSync('data.js','utf8').replaceAll('export ',''),ctx,{filename:'data.js'});
+ vm.runInContext(fs.readFileSync('media-store.js','utf8').replaceAll('export ',''),ctx,{filename:'media-store.js'});
  vm.runInContext(fs.readFileSync('offline.js','utf8').replaceAll('export ',''),ctx,{filename:'offline.js'});
  vm.runInContext(fs.readFileSync('laptop-storage.js','utf8').replaceAll('export ',''),ctx,{filename:'laptop-storage.js'});
  vm.runInContext(fs.readFileSync('app.js','utf8').replace(/^import .*?;\r?\n/gm,'').replace(/boot\(\);\s*$/,'' )+`
- globalThis.testAPI={boot,state,get lessons(){return lessons},current,slide,selected,actions,saveNow,openLesson,sanitizeLesson,sanitizeActivity,answer,resetActivity,readAll,render,change,undo,exportLesson,importFile,handleMedia,pickMedia,saveActivity,get names(){return names},get audio(){return audio}};`,ctx,{filename:'app.js'});
+ globalThis.testAPI={mediaStore,readLessonArchive,createLessonArchive,validateMediaSize,boot,state,get lessons(){return lessons},current,slide,selected,actions,saveNow,openLesson,sanitizeLesson,sanitizeActivity,answer,resetActivity,readAll,render,change,undo,exportLesson,importFile,handleMedia,pickMedia,saveActivity,get names(){return names},get audio(){return audio}};`,ctx,{filename:'app.js'});
  await w.testAPI.boot();
  await pause();
  return {dom,w,api:w.testAPI,downloads,factory,doc:w.document,click:async function(selector){const el=w.document.querySelector(selector);assert.ok(el,`Missing UI element: ${selector}`);el.click();await pause();},readBlob:blob=>new Promise((resolve,reject)=>{const reader=new w.FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsText(blob)})};
@@ -72,7 +75,7 @@ async function run(){
  check(api.selected().src.startsWith('data:image/png')&&api.selected().alt==='classroom-picture.png','Uploaded picture replaces the selected picture');
  api.pickMedia('video','add:video');
  await api.handleMedia(new w.File([new Uint8Array([0,0,0,24,102,116,121,112,105,115,111,109])],'classroom-video.mp4',{type:'video/mp4'}));
- check(api.slide().elements.some(e=>e.kind==='video'&&e.src.startsWith('data:video/mp4')),'Video upload is embedded in the lesson');
+ check(api.slide().elements.some(e=>e.kind==='video'&&e.src.startsWith('jam-media:')),'Video upload is embedded in the lesson');
  await s.click('[data-action="add-activity"]');
  doc.querySelector('#activity-question').value='Which friend says quack?';
  const inputs=doc.querySelectorAll('.choice-text');inputs[0].value='Duck';inputs[1].value='Cat';
@@ -89,13 +92,13 @@ async function run(){
  refreshed.api.openLesson(id,true);
  check(refreshed.doc.querySelector('.presentation')&&refreshed.api.current().slides.some(s=>s.elements.some(e=>e.kind==='video')),'Saved lesson presents with uploaded media after refresh');
  await refreshed.api.exportLesson(id);
- const exported=JSON.parse(await refreshed.readBlob(refreshed.downloads.at(-1)));
+ const exportedBlob=refreshed.downloads.at(-1);const {data:exported,assets:exportedAssets}=await refreshed.api.readLessonArchive(exportedBlob);
  check(exported.format==='JAM'&&exported.lesson.slides.length===6,'JAM lesson export includes the complete slide deck');
  check(exported.lesson.slides.some(s=>s.elements.some(e=>e.src?.startsWith('data:image/png'))),'Export embeds uploaded picture bytes');
- check(exported.lesson.slides.some(s=>s.elements.some(e=>e.src?.startsWith('data:video/mp4'))),'Export embeds uploaded video bytes');
+ check(exportedAssets.some(a=>a.type==='video/mp4'&&a.blob.size===12),'Export embeds uploaded video bytes as a binary attachment');
  check(!('names'in exported)&&!('class'in exported.lesson),'Export has no class list or student names');
  const fresh=await session();
- await fresh.api.importFile({size:JSON.stringify(exported).length,text:async()=>JSON.stringify(exported)});
+ await fresh.api.importFile(exportedBlob);
  check(fresh.api.current().id!==id&&fresh.api.current().slides.length===6,'Import restores the deck into a fresh storage session with a new ID');
  check(fresh.api.current().slides.some(s=>s.elements.some(e=>e.kind==='video'&&e.alt==='classroom-video.mp4')),'Imported deck retains video bytes and label');
  check(fresh.api.current().slides.some(s=>s.activity?.question==='Which friend says quack?'),'Imported teacher-created activity remains playable');
