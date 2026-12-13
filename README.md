@@ -6,7 +6,7 @@ A responsive, account-free lesson studio for Nursery through Grade 4. Built with
 
 Run `npm run build` to create `dist/`. `vercel.json` configures Vercel to build and host only that frontend folder. In Vercel, import this project, keep Framework Preset **Other**, Build Command **npm run build**, and Output Directory **dist**. The configured install command skips development dependencies. A Vercel account connection is required to actually publish; preparing the build does not publish it.
 
-The build includes an explicit allowlist of 12 frontend files. Private laptop databases, pairing keys, backend code, tests, and exports are excluded from both the output and the Vercel source upload. `npm run test:offline` verifies the deployment package, offline shell, and storage migration.
+The build includes an explicit allowlist of 13 frontend files. Private laptop databases, pairing keys, backend code, tests, and exports are excluded from both the output and the Vercel source upload. `npm run test:offline` verifies the deployment package, offline shell, and storage migration.
 
 On each phone, tablet, or computer:
 
@@ -33,6 +33,16 @@ Use **Node.js 24 or newer** for the laptop storage server (it uses built-in SQLi
 With XAMPP Apache running, this folder also works at **http://localhost/Presentation/**. Use a local server rather than opening `index.html` directly because the app uses JavaScript modules and origin-specific browser storage.
 
 ## Classroom journey
+
+### Stickers, frames, backgrounds, and colorful navigation
+
+- **Stickers** in the studio toolbar opens 56 stickers across Animals, Nature, Weather, School, Rewards, Space, and Food. Search or filter, choose a sticker, then drag/resize it like a picture. **Upload a sticker** supports your own image. Keyboard position/size controls remain available.
+- **Frames** opens nine decorative slide frames plus No frame. Choose a rainbow ribbon, color pencils, flowers, stars, leafy corners, confetti, ocean waves, space, or bunting. Apply to one slide or every slide in the lesson. Select a picture, sticker, or video to choose one of the separate photo-frame styles in its tools.
+- **Background** offers sixteen colors and twelve illustrated scenes, plus an uploaded picture up to 12 MB. It works for ordinary slides and every activity type. Choose **This slide / activity** or **Every slide in this lesson**. Adjust Picture strength for readable text, choose Fill the slide / Show the whole picture, or remove the image. Applying a design across the lesson also sets the default for newly added slides and authored activity slides.
+- **Theme** on the dashboard opens **App pages**. A device-level color or wallpaper appears on the dashboard, lesson library, templates, studio surround, and presentation surround. Presentation controls retain a dark wash. App-page preferences stay on the current device; lesson slide backgrounds and frames are included in lesson exports.
+- **Previous** and **Next** are labeled pink and mint buttons in both the editor and classroom view. Boundary buttons disable at the first/last slide. Keyboard/touch navigation is preserved. Slide-reordering actions are labeled **Move earlier** and **Move later**.
+
+Uploaded slide backgrounds use binary IndexedDB image records. Applying a picture across many slides shares the same stored image, and a `.jam` backup includes it once. Frames, photo-frame styles, stickers, picture fit/strength, and lesson defaults survive refresh and export/import. App wallpapers use the same device media store, but do not enter lesson backups unless also used on a slide.
 
 ### Sentence blanks in Tagalog or English
 
@@ -124,6 +134,7 @@ npm test
 npm run test:storage
 npm run test:media
 npm run test:classroom
+npm run test:design
 ```
 
 The test suite uses jsdom and fake-indexeddb to exercise the classroom journey, uploads, editing, all 18 sample activity answers, templates, history, class-name privacy, persistence, and export/import into fresh storage. Media fixtures test byte persistence; they do not test decoding or audible output.
@@ -133,6 +144,8 @@ The laptop-storage suite also tests a real HTTP server and SQLite database: pair
 The binary-media suite checks the 500/800 MB policy boundaries without allocating those entire sizes. An actual 8 MB binary fixture exercises saving, byte preservation, object URL restoration, duplication, undo/redo, and binary export/import. Actual 800 MB ingestion and playback on a real phone/tablet/desktop remain unverified.
 
 The classroom suite checks bilingual sentence authoring, picture answer banks, dropdown/tap interaction, retry and reveal, uploaded sound controls, named sound persistence, and complete lesson/activity export-import with custom audio. Audio playback is mocked for these code checks; real-browser appearance, touch behavior, and audible output remain manual checks.
+
+The design suite checks sticker search/categories, picture and slide frames, all lesson/activity backgrounds, shared binary background storage, app wallpapers, inherited design defaults, export/import, undo, and Previous/Next controls. Real-browser appearance and pointer/touch interactions remain unverified.
 
 Real-browser visual checks, phone/tablet/desktop layout checks, actual full-screen behavior, media playback, sound quality, and pointer dragging remain manual checks. Browser verification was deliberately skipped at the user's request after automated browser access was unavailable.
 

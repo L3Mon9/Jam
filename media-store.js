@@ -3,7 +3,7 @@ export const AUDIO_LIMIT=60*1024*1024;
 export const MEDIA_PREFIX='jam-media:';
 export function mediaLimit(type){return type.startsWith('video/')?VIDEO_LIMIT:type.startsWith('audio/')?AUDIO_LIMIT:12*1024*1024}
 export function validateMediaSize(file){if(file.size>mediaLimit(file.type))throw new Error(`This ${file.type.split('/')[0]} is too large. Maximum: ${Math.round(mediaLimit(file.type)/1024/1024)} MB per file.`)}
-export function mediaReferences(lesson){return [...new Set([...(lesson.slides||[]).flatMap(s=>(s.elements||[]).map(e=>e.src)),...(lesson.sounds||[]).map(s=>s.src)].filter(src=>typeof src==='string'&&src.startsWith(MEDIA_PREFIX)))]}
+export function mediaReferences(lesson){return [...new Set([...(lesson.slides||[]).flatMap(s=>[...(s.elements||[]).map(e=>e.src),s.backgroundImage]),...(lesson.sounds||[]).map(s=>s.src),lesson.defaultAppearance?.backgroundImage].filter(src=>typeof src==='string'&&src.startsWith(MEDIA_PREFIX)))]}
 export async function ensureMediaSpace(bytes){try{const estimate=await navigator.storage?.estimate();if(estimate&&Number.isFinite(estimate.quota)&&Number.isFinite(estimate.usage)&&estimate.quota-estimate.usage<bytes+16*1024*1024)throw new Error('Not enough available browser storage for this media. Export backups and free device space, then try again.')}catch(error){if(error.message.startsWith('Not enough'))throw error}}
 export class MediaStore {
  constructor(){this.db=null;this.records=new Map();this.urls=new Map()}
@@ -33,7 +33,7 @@ export async function readLessonArchive(file){
  const length=new DataView(header.buffer).getUint32(6,true);if(length<2||length>MANIFEST_LIMIT||10+length>file.size)throw new Error('This JAM backup has an invalid manifest.');
  const data=JSON.parse(await file.slice(10,10+length).text());if(data.format!=='JAM'||data.version!==2||!Array.isArray(data.assets)||data.assets.length>15000)throw new Error('Invalid JAM media backup.');
  let offset=10+length;const assets=[],refs=new Set();
- for(const a of data.assets){if(typeof a.ref!=='string'||!/^jam-media:[a-zA-Z0-9_-]{1,100}$/.test(a.ref)||refs.has(a.ref)||typeof a.type!=='string'||! /^(video|audio)\/[a-zA-Z0-9.+-]+$/.test(a.type)||!Number.isSafeInteger(a.size)||a.size<0||a.size>mediaLimit(a.type)||offset+a.size>file.size)throw new Error('This JAM backup has invalid or oversized media.');refs.add(a.ref);assets.push({...a,name:String(a.name||'Imported media').slice(0,300),blob:file.slice(offset,offset+a.size,a.type)});offset+=a.size}
+ for(const a of data.assets){if(typeof a.ref!=='string'||!/^jam-media:[a-zA-Z0-9_-]{1,100}$/.test(a.ref)||refs.has(a.ref)||typeof a.type!=='string'||! /^(video|audio|image)\/[a-zA-Z0-9.+-]+$/.test(a.type)||!Number.isSafeInteger(a.size)||a.size<0||a.size>mediaLimit(a.type)||offset+a.size>file.size)throw new Error('This JAM backup has invalid or oversized media.');refs.add(a.ref);assets.push({...a,name:String(a.name||'Imported media').slice(0,300),blob:file.slice(offset,offset+a.size,a.type)});offset+=a.size}
  if(offset!==file.size||mediaReferences(data.lesson||{}).some(ref=>!refs.has(ref)))throw new Error('This JAM backup is incomplete or contains unexpected media.');
  return {data,assets};
 }

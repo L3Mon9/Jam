@@ -8,11 +8,12 @@ const {webcrypto}=require('crypto');
 const pause=(ms=15)=>new Promise(resolve=>setTimeout(resolve,ms));
 let assertions=0;
 function check(value,message){assert.ok(value,message);assertions++;console.log(`  PASS ${message}`)}
-async function session(factory=new IDBFactory(),connection=null){
+async function session(factory=new IDBFactory(),connection=null,savedSettings=null){
  const html=fs.readFileSync('index.html','utf8');
  const dom=new JSDOM(html,{url:'http://localhost:4173',runScripts:'outside-only',pretendToBeVisual:true});
  const w=dom.window;
  w.indexedDB=factory;
+ if(savedSettings)w.localStorage.setItem('jam-settings',JSON.stringify(savedSettings));
  w.fetch=fetch;w.AbortController=AbortController;
  if(connection){w.localStorage.setItem('jam-laptop-connection',JSON.stringify(connection));w.localStorage.setItem('jam-storage-mode','laptop')}
  w.structuredClone=structuredClone;
@@ -32,6 +33,7 @@ async function session(factory=new IDBFactory(),connection=null){
  w.URL.revokeObjectURL=()=>{};
  const ctx=dom.getInternalVMContext();
  vm.runInContext(fs.readFileSync('data.js','utf8').replaceAll('export ',''),ctx,{filename:'data.js'});
+ vm.runInContext(fs.readFileSync('decorations.js','utf8').replaceAll('export ','').replace(/^import .*?;\r?\n/gm,''),ctx,{filename:'decorations.js'});
  vm.runInContext(fs.readFileSync('media-store.js','utf8').replaceAll('export ',''),ctx,{filename:'media-store.js'});
  vm.runInContext(fs.readFileSync('offline.js','utf8').replaceAll('export ',''),ctx,{filename:'offline.js'});
  vm.runInContext(fs.readFileSync('laptop-storage.js','utf8').replaceAll('export ',''),ctx,{filename:'laptop-storage.js'});

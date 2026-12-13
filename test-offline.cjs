@@ -14,11 +14,11 @@ async function workerChecks(){
  const context=vm.createContext({URL,Response,AbortController,setTimeout,clearTimeout,self:{registration:{scope},location:{origin:'https://jam.example'},clients:{async claim(){}},async skipWaiting(){},addEventListener(name,fn){handlers[name]=fn}},caches:{async open(name){if(!stores.has(name))stores.set(name,cache());return stores.get(name)},async keys(){return [...stores.keys()]},async delete(name){return stores.delete(name)}},fetch:async request=>{if(!online)throw new TypeError('Offline');const url=new URL(typeof request==='string'?request:request.url);const name=url.pathname.split('/').at(-1)||'index.html';return new Response(fs.readFileSync(path.join(__dirname,'dist',name)))}});
  vm.runInContext(fs.readFileSync('sw.js','utf8'),context,{filename:'sw.js'});
  let installing;handlers.install({waitUntil(promise){installing=promise}});await installing;
- check(stores.get('jam-offline-shell-v3').items.size===12,'Service worker installs every app-shell asset');
+ check(stores.get('jam-offline-shell-v4').items.size===13,'Service worker installs every app-shell asset');
  let activating;handlers.activate({waitUntil(promise){activating=promise}});await activating;
  check(!stores.has('jam-offline-shell-obsolete')&&stores.has('other-app-cache'),'Cache updates preserve unrelated applications');
  online=false;
- for(const file of ['','index.html','app.js','data.js','offline.js','media-store.js','laptop-storage.js','styles.css','rainbow.css','offline.css','manifest.webmanifest','jam-icon.svg']){
+ for(const file of ['','index.html','app.js','data.js','decorations.js','offline.js','media-store.js','laptop-storage.js','styles.css','rainbow.css','offline.css','manifest.webmanifest','jam-icon.svg']){
   let response;handlers.fetch({request:{method:'GET',url:scope+file,mode:file===''?'navigate':'cors'},respondWith(promise){response=promise}});const result=await response;check(result.status===200&&(await result.text()).length>0,'Offline cache serves '+(file||'the saved app URL'));
  }
  for(const file of ['api/lessons','api/info','setup','.jam-storage/connection.json']){let intercepted=false;handlers.fetch({request:{method:'GET',url:scope+file},respondWith(){intercepted=true}});check(!intercepted,'Service worker never caches '+file)}
@@ -42,6 +42,6 @@ async function storageChecks(){
  const context=vm.createContext({localStorage:{getItem:key=>key==='jam-laptop-connection'?JSON.stringify({endpoint:'https://old.example',key:'old-key'}):null},Map});vm.runInContext(fs.readFileSync('laptop-storage.js','utf8').replaceAll('export ','')+';globalThis.storage=new LaptopStorage()',context);check(!context.storage.connected,'Offline device storage is the default even with an old pairing record');
 }
 async function run(){
- const output=fs.readdirSync('dist');check(output.length===12,'Vercel output contains only the 12 intended frontend files');check(!output.some(name=>/sqlite|connection|server|test|\.env/.test(name)),'Vercel output excludes databases, credentials, backend, and tests');const config=JSON.parse(fs.readFileSync('vercel.json','utf8'));check(config.outputDirectory==='dist'&&config.buildCommand==='npm run build','Vercel configuration deploys the isolated frontend build');await workerChecks();await storageChecks();console.log(`\n${checks} offline-storage and deployment checks passed. Real-browser offline launch remains unverified.`);
+ const output=fs.readdirSync('dist');check(output.length===13,'Vercel output contains only the 13 intended frontend files');check(!output.some(name=>/sqlite|connection|server|test|\.env/.test(name)),'Vercel output excludes databases, credentials, backend, and tests');const config=JSON.parse(fs.readFileSync('vercel.json','utf8'));check(config.outputDirectory==='dist'&&config.buildCommand==='npm run build','Vercel configuration deploys the isolated frontend build');await workerChecks();await storageChecks();console.log(`\n${checks} offline-storage and deployment checks passed. Real-browser offline launch remains unverified.`);
 }
 run().catch(error=>{console.error(error);process.exitCode=1});
