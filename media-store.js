@@ -3,7 +3,7 @@ export const AUDIO_LIMIT=60*1024*1024;
 export const MEDIA_PREFIX='jam-media:';
 export function mediaLimit(type){return type.startsWith('video/')?VIDEO_LIMIT:type.startsWith('audio/')?AUDIO_LIMIT:12*1024*1024}
 export function validateMediaSize(file){if(file.size>mediaLimit(file.type))throw new Error(`This ${file.type.split('/')[0]} is too large. Maximum: ${Math.round(mediaLimit(file.type)/1024/1024)} MB per file.`)}
-export function mediaReferences(lesson){return [...new Set((lesson.slides||[]).flatMap(s=>(s.elements||[]).map(e=>e.src).filter(src=>typeof src==='string'&&src.startsWith(MEDIA_PREFIX))))]}
+export function mediaReferences(lesson){return [...new Set([...(lesson.slides||[]).flatMap(s=>(s.elements||[]).map(e=>e.src)),...(lesson.sounds||[]).map(s=>s.src)].filter(src=>typeof src==='string'&&src.startsWith(MEDIA_PREFIX)))]}
 export async function ensureMediaSpace(bytes){try{const estimate=await navigator.storage?.estimate();if(estimate&&Number.isFinite(estimate.quota)&&Number.isFinite(estimate.usage)&&estimate.quota-estimate.usage<bytes+16*1024*1024)throw new Error('Not enough available browser storage for this media. Export backups and free device space, then try again.')}catch(error){if(error.message.startsWith('Not enough'))throw error}}
 export class MediaStore {
  constructor(){this.db=null;this.records=new Map();this.urls=new Map()}

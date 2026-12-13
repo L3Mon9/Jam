@@ -10,7 +10,8 @@
     "test:storage": "node test-storage.cjs",
     "build": "node build.cjs",
     "test:offline": "npm run build && node test-offline.cjs",
-    "test:media": "node test-media.cjs"
+    "test:media": "node test-media.cjs",
+    "test:classroom": "node test-classroom.cjs"
   },
   "devDependencies": {
     "fake-indexeddb": "^6.2.9",

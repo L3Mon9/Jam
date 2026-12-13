@@ -36,7 +36,7 @@ async function session(factory=new IDBFactory(),connection=null){
  vm.runInContext(fs.readFileSync('offline.js','utf8').replaceAll('export ',''),ctx,{filename:'offline.js'});
  vm.runInContext(fs.readFileSync('laptop-storage.js','utf8').replaceAll('export ',''),ctx,{filename:'laptop-storage.js'});
  vm.runInContext(fs.readFileSync('app.js','utf8').replace(/^import .*?;\r?\n/gm,'').replace(/boot\(\);\s*$/,'' )+`
- globalThis.testAPI={mediaStore,readLessonArchive,createLessonArchive,validateMediaSize,boot,state,get lessons(){return lessons},current,slide,selected,actions,saveNow,openLesson,sanitizeLesson,sanitizeActivity,answer,resetActivity,readAll,render,change,undo,exportLesson,importFile,handleMedia,pickMedia,saveActivity,get names(){return names},get audio(){return audio}};`,ctx,{filename:'app.js'});
+ globalThis.testAPI={blankAnswerKey,blankExample,mediaStore,readLessonArchive,createLessonArchive,validateMediaSize,boot,state,get lessons(){return lessons},current,slide,selected,actions,saveNow,openLesson,sanitizeLesson,sanitizeActivity,answer,resetActivity,readAll,render,change,undo,exportLesson,importFile,handleMedia,pickMedia,saveActivity,get names(){return names},get audio(){return audio}};`,ctx,{filename:'app.js'});
  await w.testAPI.boot();
  await pause();
  return {dom,w,api:w.testAPI,downloads,factory,doc:w.document,click:async function(selector){const el=w.document.querySelector(selector);assert.ok(el,`Missing UI element: ${selector}`);el.click();await pause();},readBlob:blob=>new Promise((resolve,reject)=>{const reader=new w.FileReader();reader.onload=()=>resolve(reader.result);reader.onerror=reject;reader.readAsText(blob)})};
@@ -132,7 +132,7 @@ async function run(){
  assert.throws(()=>api.sanitizeLesson({title:'Invalid',slides:[{elements:[{kind:'image',src:'https://remote.example/image.png'}]}]}));assertions++;
  console.log('  PASS Invalid answer keys and external media are rejected');
  api.state.view='dashboard';api.state.nav='templates';api.render();
- check(doc.querySelectorAll('.template-card').length===6,'All six reusable activity templates are available');
+ check(doc.querySelectorAll('.template-card').length===7,'All seven reusable activity templates are available');
  const missing=new Set();
  for(const view of ['dashboard','studio','present']){api.state.view=view;api.render();for(const el of doc.querySelectorAll('[data-action]'))if(!api.actions[el.dataset.action])missing.add(el.dataset.action)}
  check(missing.size===0,'Every rendered dashboard, studio, and presentation action has a handler');

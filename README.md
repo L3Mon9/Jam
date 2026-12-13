@@ -34,6 +34,30 @@ With XAMPP Apache running, this folder also works at **http://localhost/Presenta
 
 ## Classroom journey
 
+### Sentence blanks in Tagalog or English
+
+Open **Activity templates → Fill in the blanks**, or select that activity type in the studio. The template includes a day-and-weather example similar to a classroom calendar activity. Choose Tagalog/Filipino or English for the instructions, and use **Load language example** for sample sentences.
+
+Write each sentence on its own line, placing the answer inside double brackets:
+
+```text
+Kahapon ay [[Lunes]].
+Ang panahon ay [[maaraw]].
+The cat says [[meow]].
+```
+
+Click **Build answer bank**, then add optional picture choices or extra distractor words. A slide supports up to six lines, eight blanks, and twelve answer-bank choices. A word may be reused for multiple blanks. Set encouraging feedback, an explanation, or an optional sound clue, and save the activity. Rebuilding the bank preserves pictures for matching existing words; it replaces distractor choices with the answers from the sentences.
+
+In presentation, answers appear as dropdown blanks with the word/picture bank underneath. Children can tap words to fill the next blank, focus a particular blank to change it, or use its dropdown directly. **Check answers** gives feedback; retry keeps correct answers while clearing incorrect ones. The teacher's **Reveal answer** fills the correct words. Correct selections start hidden. Export/import works for these activities and their picture choices.
+
+### Teacher-uploaded classroom sounds
+
+Use **Sounds** in the studio toolbar or presentation soundboard, then **Upload sound**. Enter a name and choose **Animals, Things, Nature, Voices, Music, or Other**. Upload supported audio up to 60 MB; the preview has manual playback controls. A lesson supports forty named sounds. Teachers can edit names/categories, replace audio, replay sounds, or remove them from a lesson. Removing a sound also clears activity clues that used it; undo can restore the lesson state.
+
+Uploaded sounds appear alongside the built-in soundboard. Replay, volume, stop, and mute apply to custom sounds. Garden music pauses during a custom sound and resumes after it ends. Sounds start only after a user presses Play. Actual audio/codec support depends on the browser.
+
+Select an uploaded sound in an activity's **Sound clue** menu, or use **Upload sound** while creating the activity. Uploaded audio saves offline with the lesson and is included in lesson backups. Exporting an activity with a custom clue packages that audio, too; importing the activity into another lesson adds the sound with a new ID to avoid library collisions. Class lists remain separate and are not exported.
+
 1. Open a ready-to-teach lesson and preview its activities.
 2. Duplicate it to make a personal copy.
 3. Select canvas items to change their text, picture, caption, color, position, or size. Drag items and use the corner handle to resize. Position fields and arrow keys provide keyboard alternatives.
@@ -99,6 +123,7 @@ npm run check
 npm test
 npm run test:storage
 npm run test:media
+npm run test:classroom
 ```
 
 The test suite uses jsdom and fake-indexeddb to exercise the classroom journey, uploads, editing, all 18 sample activity answers, templates, history, class-name privacy, persistence, and export/import into fresh storage. Media fixtures test byte persistence; they do not test decoding or audible output.
@@ -106,6 +131,8 @@ The test suite uses jsdom and fake-indexeddb to exercise the classroom journey, 
 The laptop-storage suite also tests a real HTTP server and SQLite database: paired access, secret-file protection, setup restrictions, origin checks, two independent devices, embedded media, server restarts, and conflict-safe saves/deletes. Test data is isolated under `test-output/`.
 
 The binary-media suite checks the 500/800 MB policy boundaries without allocating those entire sizes. An actual 8 MB binary fixture exercises saving, byte preservation, object URL restoration, duplication, undo/redo, and binary export/import. Actual 800 MB ingestion and playback on a real phone/tablet/desktop remain unverified.
+
+The classroom suite checks bilingual sentence authoring, picture answer banks, dropdown/tap interaction, retry and reveal, uploaded sound controls, named sound persistence, and complete lesson/activity export-import with custom audio. Audio playback is mocked for these code checks; real-browser appearance, touch behavior, and audible output remain manual checks.
 
 Real-browser visual checks, phone/tablet/desktop layout checks, actual full-screen behavior, media playback, sound quality, and pointer dragging remain manual checks. Browser verification was deliberately skipped at the user's request after automated browser access was unavailable.
 
