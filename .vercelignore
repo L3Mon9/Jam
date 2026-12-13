@@ -1,0 +1,11 @@
+.jam-storage
+test-output
+.npm-cache
+node_modules
+.git
+.env*
+*.log
+server.cjs
+storage-server.cjs
+test*.cjs
+online-site

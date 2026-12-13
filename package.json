@@ -1,0 +1,18 @@
+{
+  "name": "jam-classroom",
+  "version": "1.0.0",
+  "private": true,
+  "description": "JAM — create, play, and present joyful classroom lessons",
+  "scripts": {
+    "start": "node server.cjs",
+    "check": "node --check app.js && node --check data.js && node --check server.cjs && node --check laptop-storage.js && node --check storage-server.cjs && node --check offline.js && node --check sw.js && node --check build.cjs",
+    "test": "node test.cjs",
+    "test:storage": "node test-storage.cjs",
+    "build": "node build.cjs",
+    "test:offline": "npm run build && node test-offline.cjs"
+  },
+  "devDependencies": {
+    "fake-indexeddb": "^6.2.9",
+    "jsdom": "^29.1.1"
+  }
+}

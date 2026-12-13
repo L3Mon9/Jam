@@ -1,0 +1,22 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8"><meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="theme-color" content="#254c40">
+  <meta name="description" content="JAM — a little imagination. A whole lot of learning. Create, play, and present joyful classroom lessons.">
+  <title>JAM · A little everyday wonder</title>
+  <link rel="stylesheet" href="styles.css">
+  <link rel="stylesheet" href="rainbow.css">
+  <link rel="stylesheet" href="offline.css">
+  <link rel="manifest" href="manifest.webmanifest">
+  <link rel="icon" href="jam-icon.svg" type="image/svg+xml">
+  <meta name="apple-mobile-web-app-capable" content="yes">
+</head>
+<body>
+  <div id="opening" class="opening"><div class="firefly">✦</div><div class="jam-blocks"><span>J</span><span>A</span><span>M</span></div><p>A little everyday wonder.</p><button id="skip-intro">Let’s get learning</button></div>
+  <div id="app"></div><div id="toast" role="status" aria-live="polite"></div><div id="modal-root"></div>
+  <input type="file" id="lesson-import" accept=".jam,.json,application/json" hidden>
+  <input type="file" id="media-input" accept="image/*,video/*,audio/*" hidden>
+  <script type="module" src="app.js"></script>
+</body>
+</html>

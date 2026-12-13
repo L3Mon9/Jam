@@ -1,0 +1,12 @@
+{
+  "id": "./",
+  "name": "JAM · Rainbow Classroom",
+  "short_name": "JAM",
+  "description": "Create, play, and present colorful lessons. Save lessons and media offline on your device.",
+  "start_url": "./",
+  "scope": "./",
+  "display": "standalone",
+  "background_color": "#fff9ed",
+  "theme_color": "#356b57",
+  "icons": [{"src":"jam-icon.svg","sizes":"any","type":"image/svg+xml","purpose":"any maskable"}]
+}
