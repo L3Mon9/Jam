@@ -34,6 +34,14 @@ With XAMPP Apache running, this folder also works at **http://localhost/Presenta
 
 ## Classroom journey
 
+### Delete presentations or slides
+
+Your saved presentation cards include **Delete presentation**, and the editor has the same labeled button in its header. The confirmation shows the presentation title and slide count, with an **Export backup** option before deleting. Confirmed deletion removes the presentation from the active storage library and returns the open editor to My lessons. Ready-to-teach samples remain available; duplicate a sample to create a personal presentation.
+
+Each slide thumbnail has a trash button. A labeled **Delete slide** button is also below the canvas. The confirmation previews the exact slide. Cancel keeps it, and **Undo / Redo** restores/reapplies a confirmed slide deletion. Deleting another thumbnail keeps the current slide selected when possible. Removing the final slide replaces it with a fresh blank slide so the editor remains usable.
+
+Deletion is saved to the selected device library or optional laptop API. Pending autosaves and earlier media uploads cannot recreate a presentation after successful deletion. A laptop version conflict leaves the presentation intact and shows an error. Confirmation controls lock while a deletion is in progress. Media records continue to follow the existing shared/retained-media behavior described below; deleting a presentation does not promise to free all of its media bytes immediately.
+
 ### Stickers, frames, backgrounds, and colorful navigation
 
 - **Stickers** in the studio toolbar opens 56 stickers across Animals, Nature, Weather, School, Rewards, Space, and Food. Search or filter, choose a sticker, then drag/resize it like a picture. **Upload a sticker** supports your own image. Keyboard position/size controls remain available.
@@ -48,7 +56,7 @@ Uploaded slide backgrounds use binary IndexedDB image records. Applying a pictur
 
 Open **Activity templates → Fill in the blanks**, or select that activity type in the studio. The template includes a day-and-weather example similar to a classroom calendar activity. Choose Tagalog/Filipino or English for the instructions, and use **Load language example** for sample sentences.
 
-Write each sentence on its own line, placing the answer inside double brackets:
+Write each sentence on its own line, using `[[blank]]` for a blank. You can also keep the earlier `[[answer]]` notation to build a word bank automatically:
 
 ```text
 Kahapon ay [[Lunes]].
@@ -56,9 +64,15 @@ Ang panahon ay [[maaraw]].
 The cat says [[meow]].
 ```
 
-Click **Build answer bank**, then add optional picture choices or extra distractor words. A slide supports up to six lines, eight blanks, and twelve answer-bank choices. A word may be reused for multiple blanks. Set encouraging feedback, an explanation, or an optional sound clue, and save the activity. Rebuilding the bank preserves pictures for matching existing words; it replaces distractor choices with the answers from the sentences.
+Click **Build answer bank** for bracketed words, or use **Add word or picture** to create your own choices. **Words may be left empty when a picture is uploaded.** This works for sentence activities and ordinary picture quizzes; picture quizzes may also leave the question text empty. Choices must contain words, a picture, or an emoji. An optional image description provides an accessible label without placing visible words under the picture.
 
-In presentation, answers appear as dropdown blanks with the word/picture bank underneath. Children can tap words to fill the next blank, focus a particular blank to change it, or use its dropdown directly. **Check answers** gives feedback; retry keeps correct answers while clearing incorrect ones. The teacher's **Reveal answer** fills the correct words. Correct selections start hidden. Export/import works for these activities and their picture choices.
+Under **Correct answers & student clues**, choose the exact correct word/picture for **each blank**. The teacher sees a numbered answer selector and a preview of the selected picture. Enter a **Placeholder / clue for the student** for every blank, such as *Araw ng linggo*, *Uri ng panahon*, or *Animal sound*. Examples include default day/weather hints; blank hints always get a fallback placeholder. Use **Refresh blanks** after changing the sentences; **Build answer bank** rebuilds choices from bracketed words. Correct answers are stored explicitly, so the same picture can answer multiple blanks and empty picture labels do not affect checking.
+
+A slide supports up to six lines, eight blanks, and twelve answer-bank choices. Set encouraging feedback, an explanation, or an optional sound clue, and save. Rebuilding the bank preserves matching pictures and their empty labels using private authoring keys; it replaces unrelated distractor choices with the answers from the sentences.
+
+In presentation, every empty blank displays its own clue. Word-only activities retain dropdowns. If choices include pictures without words, children tap a blank and then a picture below; the selected picture appears **inside the blank**, without requiring a word label. Picture choices retain accessible labels.
+
+Each selection immediately shows a green **✓ Tama! / Correct!** or coral **✗ Subukan muli / Try again** beside the blank. Wrong answers keep that blank active for another attempt; correct answers advance to the next blank. Completing all answers shows success automatically. **Check answers** also reports the correct count; retry preserves correct answers while clearing incorrect ones. **Start again** restores all placeholders and clears feedback. The teacher's **Reveal answer** fills the correct words or pictures. Teacher answer selectors are hidden during presentation. Answer keys, picture-only choices, clues, and language settings survive save/reload and export/import; older word-based activities remain compatible.
 
 ### Teacher-uploaded classroom sounds
 
@@ -135,6 +149,8 @@ npm run test:storage
 npm run test:media
 npm run test:classroom
 npm run test:design
+npm run test:delete
+npm run test:picture-blanks
 ```
 
 The test suite uses jsdom and fake-indexeddb to exercise the classroom journey, uploads, editing, all 18 sample activity answers, templates, history, class-name privacy, persistence, and export/import into fresh storage. Media fixtures test byte persistence; they do not test decoding or audible output.
@@ -146,6 +162,10 @@ The binary-media suite checks the 500/800 MB policy boundaries without allocatin
 The classroom suite checks bilingual sentence authoring, picture answer banks, dropdown/tap interaction, retry and reveal, uploaded sound controls, named sound persistence, and complete lesson/activity export-import with custom audio. Audio playback is mocked for these code checks; real-browser appearance, touch behavior, and audible output remain manual checks.
 
 The design suite checks sticker search/categories, picture and slide frames, all lesson/activity backgrounds, shared binary background storage, app wallpapers, inherited design defaults, export/import, undo, and Previous/Next controls. Real-browser appearance and pointer/touch interactions remain unverified.
+
+The deletion suite uses isolated test libraries to check confirmations/cancellation, thumbnail and current-slide deletion, final-slide replacement, undo/redo, persistence, autosave/upload races, and laptop API conflicts. It does not delete any existing user presentations.
+
+The picture-blank suite checks wordless picture choices, per-blank teacher answer selection, custom placeholders, immediate bilingual correctness feedback, picture insertion into blanks, retry/reset/reveal, persistence/export/import, and compatibility with word-only activities. Browser visuals and touch interaction remain unverified.
 
 Real-browser visual checks, phone/tablet/desktop layout checks, actual full-screen behavior, media playback, sound quality, and pointer dragging remain manual checks. Browser verification was deliberately skipped at the user's request after automated browser access was unavailable.
 

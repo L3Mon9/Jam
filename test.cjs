@@ -113,7 +113,7 @@ async function run(){
  await s.click('[data-action="add-slide"]');check(api.current().slides.length===before+1,'Add slide works');
  await s.click('[data-action="duplicate-slide"]');check(api.current().slides.length===before+2,'Duplicate slide works');
  const slideId=api.slide().id;await s.click('[data-action="move-slide-up"]');check(api.slide().id===slideId,'Move-slide button preserves selected slide');
- await s.click('[data-action="delete-slide"]');check(api.current().slides.length===before+1,'Delete slide works');
+ await s.click('[aria-label="Delete current slide"]');await s.click('[data-action="confirm-delete-slide"]');check(api.current().slides.length===before+1,'Delete slide works');
  await s.click('[data-action="undo"]');check(api.current().slides.length===before+2,'Undo restores deleted slide');
  await s.click('[data-action="redo"]');check(api.current().slides.length===before+1,'Redo reapplies deletion');
  await s.click('[data-action="add-text"]');

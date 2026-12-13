@@ -33,9 +33,9 @@ async function run(){let s,fresh,reloaded;try{
  const cat=a.choices.findIndex(c=>c.text==='cat'),meow=a.choices.findIndex(c=>c.text==='meow'),tahol=a.choices.findIndex(c=>c.text==='tahol');
  doc.querySelector('[data-blank="0"]').value=String(meow);doc.querySelector('[data-blank="0"]').dispatchEvent(new w.Event('change',{bubbles:true}));
  check(api.state.fillAnswers[0]===meow,'Students can select a word directly from a blank dropdown');
- await s.click('[data-action="cloze-pick"][data-index="'+cat+'"]');
+ doc.querySelector('[data-blank="1"]').focus();await s.click('[data-action="cloze-pick"][data-index="'+cat+'"]');
  check(api.state.fillAnswers[1]===cat,'Tapping the answer bank fills the next active blank');
- await s.click('[data-action="cloze-pick"][data-index="'+tahol+'"]');await s.click('[data-action="check-blanks"]');
+ doc.querySelector('[data-blank="2"]').focus();await s.click('[data-action="cloze-pick"][data-index="'+tahol+'"]');await s.click('[data-action="check-blanks"]');
  check(!api.state.feedback.correct&&doc.querySelectorAll('.blank-incorrect').length===2,'Checking answers marks incorrect blanks with encouraging feedback');
  await s.click('[data-action="try-again"]');check(api.state.fillAnswers[2]===tahol&&api.state.fillAnswers[0]===null,'Retry preserves correct words and clears the incorrect ones');
  await s.click('[data-action="cloze-pick"][data-index="'+cat+'"]');await s.click('[data-action="cloze-pick"][data-index="'+meow+'"]');await s.click('[data-action="check-blanks"]');

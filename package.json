@@ -12,7 +12,9 @@
     "test:offline": "npm run build && node test-offline.cjs",
     "test:media": "node test-media.cjs",
     "test:classroom": "node test-classroom.cjs",
-    "test:design": "node test-design.cjs"
+    "test:design": "node test-design.cjs",
+    "test:delete": "node test-delete.cjs",
+    "test:picture-blanks": "node test-picture-blanks.cjs"
   },
   "devDependencies": {
     "fake-indexeddb": "^6.2.9",

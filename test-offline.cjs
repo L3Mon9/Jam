@@ -14,7 +14,7 @@ async function workerChecks(){
  const context=vm.createContext({URL,Response,AbortController,setTimeout,clearTimeout,self:{registration:{scope},location:{origin:'https://jam.example'},clients:{async claim(){}},async skipWaiting(){},addEventListener(name,fn){handlers[name]=fn}},caches:{async open(name){if(!stores.has(name))stores.set(name,cache());return stores.get(name)},async keys(){return [...stores.keys()]},async delete(name){return stores.delete(name)}},fetch:async request=>{if(!online)throw new TypeError('Offline');const url=new URL(typeof request==='string'?request:request.url);const name=url.pathname.split('/').at(-1)||'index.html';return new Response(fs.readFileSync(path.join(__dirname,'dist',name)))}});
  vm.runInContext(fs.readFileSync('sw.js','utf8'),context,{filename:'sw.js'});
  let installing;handlers.install({waitUntil(promise){installing=promise}});await installing;
- check(stores.get('jam-offline-shell-v4').items.size===13,'Service worker installs every app-shell asset');
+ check(stores.get('jam-offline-shell-v6').items.size===13,'Service worker installs every app-shell asset');
  let activating;handlers.activate({waitUntil(promise){activating=promise}});await activating;
  check(!stores.has('jam-offline-shell-obsolete')&&stores.has('other-app-cache'),'Cache updates preserve unrelated applications');
  online=false;
